@@ -6,7 +6,8 @@
   "mixins": [
   ],
   "client": [
-    "BitmapProviderDefinitionMixin"
+    "BitmapProviderDefinitionMixin",
+    "ClientPacketListenerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
