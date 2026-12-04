@@ -28,6 +28,32 @@ private fun currentCourse(): String? = RaceTracker.run?.course ?: MedalTimes.nea
 private fun splitsTitle(course: String?): Component =
     if (course == null) Component.translatable("$KEY.title") else Component.translatable("$KEY.title.course", course)
 
+private fun splitTime(run: RaceRun, checkpoint: Int, count: Int): Long? =
+    if (checkpoint > count) run.finishMillis else run.splits[checkpoint]
+
+private fun pbTime(comparison: Comparison, checkpoint: Int, count: Int): Long? =
+    if (checkpoint > count) comparison.pbMillis else comparison.pbSplits.takeIf { it.size == count }?.get(checkpoint - 1)
+
+private fun segment(run: RaceRun, checkpoint: Int, count: Int): Long? {
+    val time = splitTime(run, checkpoint, count) ?: return null
+    val previous = (if (checkpoint == 1) 0L else run.splits[checkpoint - 1]) ?: return null
+    return time - previous
+}
+
+fun splitDelta(run: RaceRun, checkpoint: Int, count: Int): Component? {
+    val time = splitTime(run, checkpoint, count) ?: return null
+    val pb = pbTime(run.comparison, checkpoint, count) ?: return null
+    val delta = time - pb
+    val segment = segment(run, checkpoint, count)
+    val bestSegment = run.comparison.bestSegments.takeIf { it.size == count + 1 }?.get(checkpoint - 1)
+    val color = when {
+        segment != null && bestSegment != null && segment < bestSegment -> ChatFormatting.GOLD
+        delta < 0 -> ChatFormatting.GREEN
+        else -> ChatFormatting.RED
+    }
+    return Component.literal(RaceParsers.formatDelta(delta)).withStyle(color)
+}
+
 class SplitsDialog(x: Int, y: Int, private val course: String? = currentCourse()) :
     EventHelperDialog(x, y, splitsTitle(course)) {
 
@@ -42,7 +68,7 @@ class SplitsDialog(x: Int, y: Int, private val course: String? = currentCourse()
 
         +LiveTextWidget(font.width(RaceParsers.formatTime(TIME_TEMPLATE))) { clock(run) }
 
-        val count = run?.checkpoints ?: maxOf(run?.splits?.keys?.maxOrNull() ?: 0, comparison.pbSplits.size)
+        val count = run?.checkpointCount() ?: comparison.pbSplits.size
         if (count > 0) {
             +grid {
                 visibleCheckpoints(run, count).forEachIndexed { row, checkpoint ->
@@ -52,15 +78,11 @@ class SplitsDialog(x: Int, y: Int, private val course: String? = currentCourse()
                         checkpointLabel(checkpoint)
                     }
                     StringWidget(label, font).at(row, 0, settings = LayoutConstants.LEFT)
-                    val time = if (checkpoint > count) run?.finishMillis else run?.splits?.get(checkpoint)
-                    val pb = if (checkpoint > count) {
-                        comparison.pbMillis
-                    } else {
-                        comparison.pbSplits.takeIf { it.size == count }?.get(checkpoint - 1)
-                    }
+                    val time = run?.let { splitTime(it, checkpoint, count) }
+                    val pb = pbTime(comparison, checkpoint, count)
                     StringWidget(timeText(time, pb), font).at(row, 1, settings = LayoutConstants.RIGHT)
                     if (run != null) {
-                        deltaText(run, checkpoint, count, time, pb)?.let {
+                        splitDelta(run, checkpoint, count)?.let {
                             StringWidget(it, font).at(row, 2, settings = LayoutConstants.RIGHT)
                         }
                     }
@@ -97,19 +119,6 @@ class SplitsDialog(x: Int, y: Int, private val course: String? = currentCourse()
         else -> Component.literal("-:--.---").withStyle(ChatFormatting.DARK_GRAY)
     }
 
-    private fun deltaText(run: RaceRun, checkpoint: Int, count: Int, time: Long?, pb: Long?): Component? {
-        if (time == null || pb == null) return null
-        val delta = time - pb
-        val segment = segment(run, checkpoint, count)
-        val bestSegment = run.comparison.bestSegments.takeIf { it.size == count + 1 }?.get(checkpoint - 1)
-        val color = when {
-            segment != null && bestSegment != null && segment < bestSegment -> ChatFormatting.GOLD
-            delta < 0 -> ChatFormatting.GREEN
-            else -> ChatFormatting.RED
-        }
-        return Component.literal(RaceParsers.formatDelta(delta)).withStyle(color)
-    }
-
     private fun checkpointLabel(checkpoint: Int): Component {
         val flag = IconGlyphs.icon(CHECKPOINT_ICON)
             ?: return Component.translatable("$KEY.checkpoint", checkpoint).withStyle(ChatFormatting.GRAY)
@@ -122,12 +131,6 @@ class SplitsDialog(x: Int, y: Int, private val course: String? = currentCourse()
         val current = (run?.splits?.keys?.maxOrNull() ?: 0) + 1
         val first = (current - 1).coerceIn(1, maxOf(1, all.size - COMPACT_ROWS + 1))
         return all.drop(first - 1).take(COMPACT_ROWS)
-    }
-
-    private fun segment(run: RaceRun, checkpoint: Int, count: Int): Long? {
-        val time = (if (checkpoint > count) run.finishMillis else run.splits[checkpoint]) ?: return null
-        val previous = (if (checkpoint == 1) 0L else run.splits[checkpoint - 1]) ?: return null
-        return time - previous
     }
 
     private fun bestSegments(run: RaceRun?, comparison: Comparison, count: Int): List<Long>? {

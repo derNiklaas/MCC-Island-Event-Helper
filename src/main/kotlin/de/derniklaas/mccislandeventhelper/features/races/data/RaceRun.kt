@@ -20,6 +20,8 @@ class RaceRun(
 
     fun elapsedMillis(now: Long): Long = finishMillis ?: ((now - timerZero) / 1_000_000).coerceAtLeast(0)
 
+    fun checkpointCount(): Int = checkpoints ?: maxOf(splits.keys.maxOrNull() ?: 0, comparison.pbSplits.size)
+
     fun completeSplits(): List<Long>? {
         val count = checkpoints ?: splits.keys.maxOrNull() ?: 0
         return (1..count).map { splits[it] ?: return null }

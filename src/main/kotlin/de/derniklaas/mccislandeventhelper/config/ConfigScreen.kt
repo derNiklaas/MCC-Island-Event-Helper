@@ -35,6 +35,12 @@ object ConfigScreen {
                     config::raceSplitsCompact,
                     defaults.raceSplitsCompact,
                 )
+                rootOptions.toggle(
+                    "races",
+                    "split_subtitle",
+                    config::raceSplitSubtitle,
+                    defaults.raceSplitSubtitle,
+                )
                 rootOptions.toggle("races", "finish_message", config::raceFinishMessage, defaults.raceFinishMessage)
             }
 

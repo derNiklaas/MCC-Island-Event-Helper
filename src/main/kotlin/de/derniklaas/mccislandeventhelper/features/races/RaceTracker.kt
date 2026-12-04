@@ -22,12 +22,17 @@ object RaceTracker {
 
     private val changeListeners = mutableListOf<() -> Unit>()
     private val finishListeners = mutableListOf<(RaceResult) -> Unit>()
+    private val splitListeners = mutableListOf<(RaceRun, Int) -> Unit>()
 
     val isShowing: Boolean
         get() = run != null
 
     fun onChange(listener: () -> Unit) {
         changeListeners += listener
+    }
+
+    fun onSplit(listener: (RaceRun, Int) -> Unit) {
+        splitListeners += listener
     }
 
     fun onFinish(listener: (RaceResult) -> Unit) {
@@ -68,6 +73,7 @@ object RaceTracker {
                 val current = run?.takeUnless { it.isFinished } ?: return
                 val floor = message.seconds * 1000
                 current.splits[message.checkpoint] = current.elapsedMillis(now).coerceIn(floor, floor + 999)
+                splitListeners.forEach { it(current, message.checkpoint) }
             }
             is RaceMessage.Finished -> {
                 val current = run?.takeIf { it.course == message.course && !it.isFinished } ?: return

@@ -67,6 +67,10 @@ class EventHelperConfig {
 
     @JvmField
     @SerialEntry
+    var raceSplitSubtitle: Boolean = true
+
+    @JvmField
+    @SerialEntry
     var raceSplitsX: Int = 5
 
     @JvmField

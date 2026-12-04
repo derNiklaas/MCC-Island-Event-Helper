@@ -15,10 +15,16 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket
 
 object Races {
     private const val CHAT_KEY = "chat.$MOD_ID.races.finish"
     private const val SUMMARY_DELAY_TICKS = 10
+    private const val SUBTITLE_FADE_IN_TICKS = 1
+    private const val SUBTITLE_STAY_TICKS = 20
+    private const val SUBTITLE_FADE_OUT_TICKS = 0
 
     private var pendingSummary: RaceResult? = null
     private var summaryTicks = 0
@@ -55,6 +61,10 @@ object Races {
             pendingSummary = null
             sendSummary(result)
         }
+        RaceTracker.onSplit { run, checkpoint ->
+            if (!EventHelperConfig.instance.raceSplitSubtitle) return@onSplit
+            splitDelta(run, checkpoint, run.checkpointCount())?.let(::showSubtitle)
+        }
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> pendingSummary = null }
         ClientReceiveMessageEvents.MODIFY_GAME.register { message, overlay ->
             if (overlay) message else withFinishDelta(message)
@@ -72,6 +82,15 @@ object Races {
     }
 
     fun isTracking(): Boolean = EventHelperConfig.instance.enabled && MccIsland.isConnected
+
+    private fun showSubtitle(text: Component) {
+        val connection = Minecraft.getInstance().connection ?: return
+        connection.setTitlesAnimation(
+            ClientboundSetTitlesAnimationPacket(SUBTITLE_FADE_IN_TICKS, SUBTITLE_STAY_TICKS, SUBTITLE_FADE_OUT_TICKS),
+        )
+        connection.setTitleText(ClientboundSetTitleTextPacket(Component.empty()))
+        connection.setSubtitleText(ClientboundSetSubtitleTextPacket(text))
+    }
 
     private fun withFinishDelta(message: Component): Component {
         val config = EventHelperConfig.instance
