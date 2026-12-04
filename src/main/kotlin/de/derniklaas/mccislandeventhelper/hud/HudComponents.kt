@@ -33,7 +33,7 @@ abstract class EventHelperDialog(x: Int, y: Int, private val titleText: Componen
 
     private val titleWidth = Minecraft.getInstance().font.width(titleText)
 
-    internal fun isStale(): Boolean =
+    internal open fun isStale(): Boolean =
         glyphGeneration != IconGlyphs.generation || titleWidth != Minecraft.getInstance().font.width(titleText)
 
     protected abstract fun content(): Layout
@@ -63,7 +63,6 @@ class LiveTextWidget(width: Int, private val text: () -> Component) :
     override fun updateWidgetNarration(output: NarrationElementOutput) = Unit
 }
 
-/** Draws the item at [size] px, centered horizontally in [width]. Halving keeps the pixels crisp. */
 class ItemIconWidget(
     private val stack: ItemStack,
     private val size: Int = ITEM_SIZE,

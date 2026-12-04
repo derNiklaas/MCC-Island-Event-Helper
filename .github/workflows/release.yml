@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # required to create the GitHub release
+  contents: write
 
 jobs:
   release:

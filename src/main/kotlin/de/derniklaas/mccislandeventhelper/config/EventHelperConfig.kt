@@ -1,10 +1,10 @@
 package de.derniklaas.mccislandeventhelper.config
 
 import de.derniklaas.mccislandeventhelper.MccIslandEventHelperClient.Companion.MOD_ID
+import de.derniklaas.mccislandeventhelper.util.ModFiles
 import dev.isxander.yacl3.config.v2.api.ConfigClassHandler
 import dev.isxander.yacl3.config.v2.api.SerialEntry
 import dev.isxander.yacl3.config.v2.api.serializer.GsonConfigSerializerBuilder
-import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.resources.Identifier
 
 class EventHelperConfig {
@@ -53,6 +53,26 @@ class EventHelperConfig {
     @SerialEntry
     var cursedCarnivalScrapsY: Int = 60
 
+    @JvmField
+    @SerialEntry
+    var raceSplits: Boolean = true
+
+    @JvmField
+    @SerialEntry
+    var raceFinishMessage: Boolean = true
+
+    @JvmField
+    @SerialEntry
+    var raceSplitsCompact: Boolean = false
+
+    @JvmField
+    @SerialEntry
+    var raceSplitsX: Int = 5
+
+    @JvmField
+    @SerialEntry
+    var raceSplitsY: Int = 120
+
     companion object {
 
         val HANDLER: ConfigClassHandler<EventHelperConfig> =
@@ -60,7 +80,7 @@ class EventHelperConfig {
                 .id(Identifier.fromNamespaceAndPath(MOD_ID, "config"))
                 .serializer { handler ->
                     GsonConfigSerializerBuilder.create(handler)
-                        .setPath(FabricLoader.getInstance().configDir.resolve("$MOD_ID.json5"))
+                        .setPath(ModFiles.file("config.json5"))
                         .setJson5(true)
                         .build()
                 }

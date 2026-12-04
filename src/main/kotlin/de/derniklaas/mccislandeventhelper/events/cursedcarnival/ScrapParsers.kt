@@ -22,7 +22,6 @@ object ScrapParsers {
         return Gain(color, amount)
     }
 
-    /** The first number is the owned count. */
     fun parseCostLine(line: String): Pair<ScrapColor, Int>? {
         val match = COST.matchEntire(line) ?: return null
         val color = ScrapColor.byItemName(match.groupValues[2]) ?: return null

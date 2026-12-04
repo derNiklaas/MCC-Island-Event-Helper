@@ -5,17 +5,17 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import de.derniklaas.mccislandeventhelper.MccIslandEventHelperClient.Companion.MOD_ID
 import de.derniklaas.mccislandeventhelper.events.cursedcarnival.data.ScrapColor
+import de.derniklaas.mccislandeventhelper.util.ModFiles
 import java.nio.file.Files
 import java.util.EnumMap
 import java.util.EnumSet
 import java.util.UUID
-import net.fabricmc.loader.api.FabricLoader
 import org.slf4j.LoggerFactory
 
 object ScrapTracker {
     private val logger = LoggerFactory.getLogger(MOD_ID)
     private val gson = GsonBuilder().setPrettyPrinting().create()
-    private val file = FabricLoader.getInstance().configDir.resolve("$MOD_ID-cursed-carnival.json")
+    private val file = ModFiles.file("cursed-carnival.json")
 
     private val counts = EnumMap(ScrapColor.entries.associateWith { 0 })
     private var playerId: UUID? = null

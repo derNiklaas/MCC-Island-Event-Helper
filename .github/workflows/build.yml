@@ -5,7 +5,6 @@ on:
       - master
   pull_request:
   workflow_dispatch:
-  # GitHub cache entries gets deleted after 7 days of inactivity. This keeps the gradle cache in use
   schedule:
     - cron: '4 4 * * 1,4'
 

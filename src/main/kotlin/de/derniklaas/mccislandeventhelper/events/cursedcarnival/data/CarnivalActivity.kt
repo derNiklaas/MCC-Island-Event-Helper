@@ -2,7 +2,6 @@ package de.derniklaas.mccislandeventhelper.events.cursedcarnival.data
 
 import java.time.Instant
 
-/** Each activity starts at [minute] past every hour, UTC. */
 enum class CarnivalActivity(val displayName: String, val minute: Int) {
     CRYPT_COLLECTORS("Crypt Collectors", 0),
     TRICKY_TOWER("Tricky Tower", 15),

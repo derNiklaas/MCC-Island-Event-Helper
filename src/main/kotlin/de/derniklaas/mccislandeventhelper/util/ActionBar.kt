@@ -3,7 +3,6 @@ package de.derniklaas.mccislandeventhelper.util
 import java.util.concurrent.CopyOnWriteArrayList
 import net.minecraft.network.chat.Component
 
-// MCC Island sends its action bar as ClientboundSetActionBarTextPacket, which Fabric's ClientReceiveMessageEvents doesn't cover.
 object ActionBar {
     private val listeners = CopyOnWriteArrayList<(Component) -> Unit>()
 

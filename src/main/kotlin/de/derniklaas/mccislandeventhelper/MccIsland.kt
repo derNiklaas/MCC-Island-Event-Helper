@@ -18,7 +18,6 @@ object MccIsland {
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> isConnected = false }
     }
 
-    /** Accepts the bare domain and any subdomain, with or without a port. */
     internal fun isMccIslandAddress(address: String): Boolean {
         val host = address.lowercase(Locale.ROOT).substringBeforeLast(':')
         return host == DOMAIN || host.endsWith(".$DOMAIN")

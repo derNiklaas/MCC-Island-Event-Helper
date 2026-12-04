@@ -45,7 +45,6 @@ repositories {
     }
     maven("https://maven.quiltmc.org/repository/release") {
         name = "Quilt"
-        // YACL's JSON5 parser
         content { includeGroup("org.quiltmc.parsers") }
     }
     maven("https://maven.terraformersmc.com/releases") {
@@ -67,7 +66,6 @@ loom {
         named("client") {
             runDir = if (target == "26.1.2") "run" else "run-$target"
             property("devauth.enabled", project.findProperty("devauth")?.toString() ?: "true")
-            // -Pcapture=false turns off the dev capture logger.
             project.findProperty("capture")?.let { property("eventhelper.capture", it.toString()) }
         }
     }

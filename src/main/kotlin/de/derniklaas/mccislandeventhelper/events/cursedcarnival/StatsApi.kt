@@ -12,7 +12,6 @@ import java.time.Duration
 import java.util.concurrent.CompletableFuture
 import net.fabricmc.loader.api.FabricLoader
 
-/** Connect to the MCC Island API via stats.derniklaas.de */
 object StatsApi {
 
     private val ENDPOINT = URI.create("https://stats.derniklaas.de/api/player/inventory")
@@ -28,7 +27,6 @@ object StatsApi {
     sealed interface Result {
         data class Counts(val counts: Map<ScrapColor, Int>) : Result
 
-        /** The 'Infinibag' API is turned off in the settings. */
         data object Hidden : Result
     }
 

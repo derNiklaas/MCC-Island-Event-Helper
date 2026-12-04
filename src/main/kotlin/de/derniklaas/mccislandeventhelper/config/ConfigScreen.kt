@@ -26,6 +26,18 @@ object ConfigScreen {
                 rootOptions.toggle("general", "enabled", config::enabled, defaults.enabled)
             }
 
+            categories.register("races") {
+                name(Component.translatable("config.$MOD_ID.races"))
+                rootOptions.toggle("races", "splits", config::raceSplits, defaults.raceSplits)
+                rootOptions.toggle(
+                    "races",
+                    "splits_compact",
+                    config::raceSplitsCompact,
+                    defaults.raceSplitsCompact,
+                )
+                rootOptions.toggle("races", "finish_message", config::raceFinishMessage, defaults.raceFinishMessage)
+            }
+
             categories.register("sea_monsters") {
                 name(Component.translatable("config.$MOD_ID.sea_monsters"))
                 rootOptions.toggle(

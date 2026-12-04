@@ -21,10 +21,34 @@
   "config.mccislandeventhelper.cursed_carnival.stats_api":"Load scrap counts from the API ",
   "config.mccislandeventhelper.cursed_carnival.stats_api.description": "Automatically load the amount of tickets you have from the API when joining the server.\n\nPlease note that this does make a request to 'stats.derniklaas.de' and requires the MCC Island 'Infinibag' API Setting to be turned on.",
 
+  "config.mccislandeventhelper.races": "Races",
+  "config.mccislandeventhelper.races.splits": "Race splits",
+  "config.mccislandeventhelper.races.splits.description": "Shows a split timer while you run a race course, with your time at each checkpoint compared to your personal best.\n\nPersonal bests are saved on your computer only.",
+  "config.mccislandeventhelper.races.splits_compact": "Only nearby splits",
+  "config.mccislandeventhelper.races.splits_compact.description": "While running, the split timer only shows your last checkpoint, the one you're heading for and the one after it, instead of every checkpoint.\n\nAll splits still show once you finish.",
+  "config.mccislandeventhelper.races.finish_message": "Finish summary in chat",
+  "config.mccislandeventhelper.races.finish_message.description": "Adds the difference to your personal best to the finish message. After the XP lines, says when you set a new personal best or new best segments.\n\nOnly you can see this.",
+
   "hud.mccislandeventhelper.cursed_carnival.countdown.title": "Next Carnival Activity",
   "hud.mccislandeventhelper.cursed_carnival.countdown.next": "%s in %s",
   "hud.mccislandeventhelper.cursed_carnival.scraps.title": "Ticket Scrap",
   "hud.mccislandeventhelper.cursed_carnival.scraps.craftable.one": "You can craft 1 ticket",
   "hud.mccislandeventhelper.cursed_carnival.scraps.craftable.many": "You can craft %s tickets",
-  "hud.mccislandeventhelper.cursed_carnival.scraps.missing": "Missing: %s"
+  "hud.mccislandeventhelper.cursed_carnival.scraps.missing": "Missing: %s",
+
+  "hud.mccislandeventhelper.races.splits.title": "Race Splits",
+  "hud.mccislandeventhelper.races.splits.title.course": "%s Splits",
+  "hud.mccislandeventhelper.races.splits.checkpoint": "CP %s",
+  "hud.mccislandeventhelper.races.splits.finish": "Finish",
+  "hud.mccislandeventhelper.races.splits.pace": "Pace: %s",
+  "hud.mccislandeventhelper.races.splits.personal_best": "PB: %s",
+  "hud.mccislandeventhelper.races.splits.sum_of_best": "Sum of best: %s",
+  "hud.mccislandeventhelper.races.medal.gold": "Gold",
+  "hud.mccislandeventhelper.races.medal.silver": "Silver",
+  "hud.mccislandeventhelper.races.medal.bronze": "Bronze",
+
+  "chat.mccislandeventhelper.races.finish.first": "First finish!",
+  "chat.mccislandeventhelper.races.finish.pb": "New personal best!",
+  "chat.mccislandeventhelper.races.finish.segments": "%s new best segments",
+  "chat.mccislandeventhelper.races.finish.segments.one": "1 new best segment"
 }

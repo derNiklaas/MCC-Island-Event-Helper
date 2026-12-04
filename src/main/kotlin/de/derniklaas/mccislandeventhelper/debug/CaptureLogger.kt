@@ -29,12 +29,10 @@ import net.minecraft.world.entity.Display
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.item.ItemStack
 
-/** Dev util to help create modules for events */
 object CaptureLogger {
 
     private const val FILE_NAME = "eventhelper-capture.log"
 
-    // Menus can animate their items.
     private const val MAX_DUMPS_PER_SCREEN = 20
 
     private val DETAILED_KEYWORDS = listOf("scrap", "ticket", "carnival", "checkpoint", "race", "sprint", "medal")
@@ -81,7 +79,6 @@ object CaptureLogger {
             log("SCREEN", "title=\"${screen.title.string}\" class=${screen.javaClass.simpleName}")
             log("SCREEN_JSON", json(screen.title))
 
-            // Items arrive after the screen opens and can change while it's open.
             var lastSignature = ""
             var dumps = 0
             ScreenEvents.afterTick(screen).register {
@@ -109,7 +106,6 @@ object CaptureLogger {
         }
     }
 
-    // Only logs displays that are new or whose text changed, so standing next to one doesn't flood the file.
     private fun logTextDisplays(client: Minecraft) {
         if (!MccIsland.isConnected) return
         val level = client.level ?: return
@@ -129,11 +125,9 @@ object CaptureLogger {
         if (!MccIsland.isConnected) return
         val text = message.string
         if (overlay) {
-            // MCC Island resends the action bar constantly.
             if (text == lastOverlay) return
             lastOverlay = text
             log("ACTIONBAR", text)
-            // A running timer changes the text every tick, so only dump the JSON when more than the digits changed.
             val shape = text.replace(DIGITS, "#")
             if (shape != lastOverlayShape) {
                 lastOverlayShape = shape

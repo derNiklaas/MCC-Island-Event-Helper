@@ -91,7 +91,6 @@ object CursedCarnival {
 
         ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->
             if (!isTracking() || screen !is AbstractContainerScreen<*>) return@register
-            // Titles start with private-use glyphs that draw the menu background.
             val title = screen.title.string.filterNot { it.isSurrogate() || Character.getType(it) == Character.PRIVATE_USE.toInt() }
             if (title.startsWith("NAVIGATOR")) {
                 ScreenEvents.afterTick(screen).register { ScrapRotation.readNavigator(menuItems(screen), Instant.now()) }
