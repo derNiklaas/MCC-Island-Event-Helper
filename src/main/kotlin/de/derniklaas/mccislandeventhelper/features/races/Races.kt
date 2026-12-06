@@ -9,6 +9,7 @@ import de.derniklaas.mccislandeventhelper.features.races.data.RaceResult
 import de.derniklaas.mccislandeventhelper.hud.EventHelperDialog
 import de.derniklaas.mccislandeventhelper.hud.HudWidget
 import de.derniklaas.mccislandeventhelper.hud.HudWidgets
+import de.derniklaas.mccislandeventhelper.remote.Remote
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
@@ -31,7 +32,8 @@ object Races {
 
     private val splits = object : HudWidget() {
         override fun shouldShow() =
-            EventHelperConfig.instance.raceSplits && (RaceTracker.isShowing || MedalTimes.nearbyCourse != null)
+            with(EventHelperConfig.instance) { active("races.splits", raceSplits) } &&
+                (RaceTracker.isShowing || MedalTimes.nearbyCourse != null)
 
         override fun create(x: Int, y: Int): EventHelperDialog = SplitsDialog(x, y)
 
@@ -51,6 +53,7 @@ object Races {
         RaceTracker.onChange(splits::refresh)
         MedalTimes.onNearbyChange(splits::refresh)
         EventHelperConfig.onSave(splits::refresh)
+        Remote.onChange(splits::refresh)
         RaceTracker.onFinish { result ->
             pendingSummary = result
             summaryTicks = SUMMARY_DELAY_TICKS
@@ -62,7 +65,8 @@ object Races {
             sendSummary(result)
         }
         RaceTracker.onSplit { run, checkpoint ->
-            if (!EventHelperConfig.instance.raceSplitSubtitle) return@onSplit
+            val config = EventHelperConfig.instance
+            if (!config.active("races.split_subtitle", config.raceSplitSubtitle)) return@onSplit
             splitDelta(run, checkpoint, run.checkpointCount())?.let(::showSubtitle)
         }
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> pendingSummary = null }
@@ -81,7 +85,7 @@ object Races {
         }
     }
 
-    fun isTracking(): Boolean = EventHelperConfig.instance.enabled && MccIsland.isConnected
+    fun isTracking(): Boolean = EventHelperConfig.instance.enabled && MccIsland.isConnected && !Remote.isDisabled("races")
 
     private fun showSubtitle(text: Component) {
         val connection = Minecraft.getInstance().connection ?: return
@@ -94,7 +98,7 @@ object Races {
 
     private fun withFinishDelta(message: Component): Component {
         val config = EventHelperConfig.instance
-        if (!isTracking() || !config.raceFinishMessage) return message
+        if (!isTracking() || !config.active("races.finish_message", config.raceFinishMessage)) return message
         val finished = RaceParsers.parseChat(message.string) as? RaceMessage.Finished ?: return message
         val run = RaceTracker.run?.takeIf { it.course == finished.course } ?: return message
         val pb = run.comparison.pbMillis ?: return message
@@ -112,7 +116,7 @@ object Races {
 
     private fun sendSummary(result: RaceResult) {
         val config = EventHelperConfig.instance
-        if (!config.enabled || !config.raceFinishMessage) return
+        if (!config.active("races.finish_message", config.raceFinishMessage)) return
         val player = Minecraft.getInstance().player ?: return
 
         val parts = mutableListOf<Component>()

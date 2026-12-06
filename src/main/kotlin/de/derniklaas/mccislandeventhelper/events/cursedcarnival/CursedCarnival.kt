@@ -7,6 +7,8 @@ import de.derniklaas.mccislandeventhelper.events.cursedcarnival.data.ScrapColor
 import de.derniklaas.mccislandeventhelper.hud.EventHelperDialog
 import de.derniklaas.mccislandeventhelper.hud.HudWidget
 import de.derniklaas.mccislandeventhelper.hud.HudWidgets
+import de.derniklaas.mccislandeventhelper.remote.Remote
+import de.derniklaas.mccislandeventhelper.util.StatsHttp
 import java.time.Instant
 import java.util.EnumMap
 import kotlin.jvm.optionals.getOrNull
@@ -23,19 +25,25 @@ import org.slf4j.LoggerFactory
 
 object CursedCarnival {
 
-    val ENDS_AT: Instant = Instant.parse("2026-11-09T14:00:00Z")
+    const val SCHEDULE_ID = "cursed_carnival"
+
+    val FALLBACK_ENDS_AT: Instant = Instant.parse("2026-11-09T14:00:00Z")
 
     private val logger = LoggerFactory.getLogger(MOD_ID)
 
     private var apiRequested = false
 
-    fun isRunning(now: Instant = Instant.now()): Boolean = now.isBefore(ENDS_AT)
+    fun endsAt(): Instant = Remote.endsAt(SCHEDULE_ID, FALLBACK_ENDS_AT)
+
+    fun isRunning(now: Instant = Instant.now()): Boolean = now.isBefore(endsAt())
 
     private val countdown = object : HudWidget() {
         override fun shouldShow() =
-            EventHelperConfig.instance.cursedCarnivalCountdown && CarnivalSchedule.next(Instant.now()) != null
+            with(EventHelperConfig.instance) { active("cursed_carnival.countdown", cursedCarnivalCountdown) } &&
+                CarnivalSchedule.next(Instant.now()) != null
 
-        override fun showInGames() = EventHelperConfig.instance.cursedCarnivalCountdownInGames
+        override fun showInGames() =
+            with(EventHelperConfig.instance) { active("cursed_carnival.countdown_in_games", cursedCarnivalCountdownInGames) }
 
         override fun create(x: Int, y: Int): EventHelperDialog = CountdownDialog(x, y)
 
@@ -49,7 +57,8 @@ object CursedCarnival {
     }
 
     private val scraps = object : HudWidget() {
-        override fun shouldShow() = EventHelperConfig.instance.cursedCarnivalScraps && isRunning()
+        override fun shouldShow() =
+            with(EventHelperConfig.instance) { active("cursed_carnival.scraps", cursedCarnivalScraps) } && isRunning()
 
         override fun create(x: Int, y: Int): EventHelperDialog = ScrapDialog(x, y)
 
@@ -69,10 +78,10 @@ object CursedCarnival {
         ScrapRotation.onChange(scraps::refresh)
         ClientTickEvents.END_CLIENT_TICK.register { ScrapRotation.expire(Instant.now()) }
 
-        ClientPlayConnectionEvents.JOIN.register { _, _, client ->
-            if (!MccIsland.isConnected || !isRunning()) return@register
-            ScrapTracker.startSession(client.user.profileId)
-            requestApiCounts(client)
+        ClientPlayConnectionEvents.JOIN.register { _, _, client -> startTracking(client) }
+        Remote.onChange {
+            scraps.refresh()
+            startTracking(Minecraft.getInstance())
         }
         EventHelperConfig.onSave {
             scraps.refresh()
@@ -104,7 +113,13 @@ object CursedCarnival {
     private fun menuItems(screen: AbstractContainerScreen<*>): List<ItemStack> =
         screen.menu.slots.filter { it.container !is Inventory }.map { it.item }
 
-    private fun isTracking() = MccIsland.isConnected && isRunning()
+    private fun startTracking(client: Minecraft) {
+        if (!isTracking()) return
+        ScrapTracker.startSession(client.user.profileId)
+        requestApiCounts(client)
+    }
+
+    private fun isTracking() = MccIsland.isConnected && isRunning() && !Remote.isDisabled("cursed_carnival.scraps")
 
     private fun readMenu(screen: AbstractContainerScreen<*>, infinibag: Boolean) {
         val bagged = EnumMap(ScrapColor.entries.associateWith { 0 })
@@ -132,12 +147,13 @@ object CursedCarnival {
             ?.getInt("mcc:amount")?.getOrNull()
 
     private fun requestApiCounts(client: Minecraft) {
-        if (apiRequested || !EventHelperConfig.instance.cursedCarnivalStatsApi) return
+        val config = EventHelperConfig.instance
+        if (apiRequested || !config.active("cursed_carnival.stats_api", config.cursedCarnivalStatsApi)) return
         apiRequested = true
         StatsApi.fetchScraps(client.user.name).whenComplete { result, error ->
             client.execute {
                 when {
-                    error != null -> logger.warn("Couldn't load ticket scrap from stats.derniklaas.de", error)
+                    error != null -> logger.warn("Couldn't load ticket scrap from {}", StatsHttp.HOST, error)
                     result is StatsApi.Result.Counts -> ScrapTracker.setFromApi(result.counts)
                     else -> logger.info("Ticket scrap not available from the API; the Infinibag API setting is off")
                 }

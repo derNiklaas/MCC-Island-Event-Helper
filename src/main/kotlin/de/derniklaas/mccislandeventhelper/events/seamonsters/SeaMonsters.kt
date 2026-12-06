@@ -18,7 +18,7 @@ object SeaMonsters {
 
     private fun addLocationHearts(stack: ItemStack, lines: MutableList<Component>) {
         val config = EventHelperConfig.instance
-        if (!config.enabled || !config.seaMonstersLocationHearts) return
+        if (!config.active("sea_monsters.location_hearts", config.seaMonstersLocationHearts)) return
         if (!MccIsland.isConnected || !isOrder(stack)) return
         for (index in 1 until lines.size) {
             val line = lines[index]

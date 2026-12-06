@@ -24,6 +24,8 @@ object ConfigScreen {
             categories.register("general") {
                 name(Component.translatable("config.$MOD_ID.general"))
                 rootOptions.toggle("general", "enabled", config::enabled, defaults.enabled)
+                rootOptions.toggle("general", "remote_data", config::remoteData, defaults.remoteData)
+                rootOptions.toggle("general", "update_notices", config::updateNotices, defaults.updateNotices)
             }
 
             categories.register("races") {

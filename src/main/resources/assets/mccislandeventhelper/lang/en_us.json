@@ -4,6 +4,10 @@
   "config.mccislandeventhelper.general": "General",
   "config.mccislandeventhelper.general.enabled": "Enable mod",
   "config.mccislandeventhelper.general.enabled.description": "Turns every feature on or off at once.\n\nThe settings in the event tabs only apply while this is on.",
+  "config.mccislandeventhelper.general.remote_data": "Load event data from mccistats.com",
+  "config.mccislandeventhelper.general.remote_data.description": "Loads a small file from mccistats.com when you join MCC Island. It holds event end dates, so the mod follows date changes without an update, can turn off features that broke after an MCC Island update, and says when a new version is out.",
+  "config.mccislandeventhelper.general.update_notices": "Update notices",
+  "config.mccislandeventhelper.general.update_notices.description": "Tells you in chat when a new version of the mod is out, once per version.\n\nOnly works while 'Load event data from mccistats.com' is on.",
 
   "config.mccislandeventhelper.sea_monsters": "Sea Monsters",
   "config.mccislandeventhelper.sea_monsters.location_hearts": "Location hearts on fish orders",
@@ -19,7 +23,7 @@
   "config.mccislandeventhelper.cursed_carnival.scrap_games": "Games for missing scrap",
   "config.mccislandeventhelper.cursed_carnival.scrap_games.description": "Shows the game icons of games that reward scrap that you're missing.\n\nOnly works when you have the 'Ticket Scrap tracker' setting enabled.",
   "config.mccislandeventhelper.cursed_carnival.stats_api":"Load scrap counts from the API ",
-  "config.mccislandeventhelper.cursed_carnival.stats_api.description": "Automatically load the amount of tickets you have from the API when joining the server.\n\nPlease note that this does make a request to 'stats.derniklaas.de' and requires the MCC Island 'Infinibag' API Setting to be turned on.",
+  "config.mccislandeventhelper.cursed_carnival.stats_api.description": "Automatically load the amount of tickets you have from the API when joining the server.\n\nPlease note that this does make a request to 'mccistats.com' and requires the MCC Island 'Infinibag' API Setting to be turned on.",
 
   "config.mccislandeventhelper.races": "Races",
   "config.mccislandeventhelper.races.splits": "Race splits",
@@ -52,5 +56,9 @@
   "chat.mccislandeventhelper.races.finish.first": "First finish!",
   "chat.mccislandeventhelper.races.finish.pb": "New personal best!",
   "chat.mccislandeventhelper.races.finish.segments": "%s new best segments",
-  "chat.mccislandeventhelper.races.finish.segments.one": "1 new best segment"
+  "chat.mccislandeventhelper.races.finish.segments.one": "1 new best segment",
+
+  "chat.mccislandeventhelper.remote.disabled": "The following Event Helper features have been disabled remotely: %s.",
+  "chat.mccislandeventhelper.remote.disabled.update": "Update to %s to turn them back on.",
+  "chat.mccislandeventhelper.remote.update": "MCC Island Event Helper %s is out."
 }

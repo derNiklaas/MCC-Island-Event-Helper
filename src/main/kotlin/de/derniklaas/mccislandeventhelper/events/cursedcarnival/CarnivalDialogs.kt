@@ -74,7 +74,9 @@ class ScrapDialog(x: Int, y: Int) : EventHelperDialog(
         val font = Minecraft.getInstance().font
         val counts = ScrapTracker.snapshot
         val missing = TicketMath.missingForNext(counts)
-        val showGames = EventHelperConfig.instance.cursedCarnivalScrapGames
+        val showGames = with(EventHelperConfig.instance) {
+            active("cursed_carnival.scrap_games", cursedCarnivalScrapGames)
+        }
 
         +grid {
             ScrapColor.entries.forEachIndexed { column, color ->

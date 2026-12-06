@@ -127,7 +127,8 @@ class SplitsDialog(x: Int, y: Int, private val course: String? = currentCourse()
 
     private fun visibleCheckpoints(run: RaceRun?, count: Int): List<Int> {
         val all = (1..count + 1).toList()
-        if (!EventHelperConfig.instance.raceSplitsCompact || run?.isFinished == true) return all
+        val compact = with(EventHelperConfig.instance) { active("races.splits_compact", raceSplitsCompact) }
+        if (!compact || run?.isFinished == true) return all
         val current = (run?.splits?.keys?.maxOrNull() ?: 0) + 1
         val first = (current - 1).coerceIn(1, maxOf(1, all.size - COMPACT_ROWS + 1))
         return all.drop(first - 1).take(COMPACT_ROWS)

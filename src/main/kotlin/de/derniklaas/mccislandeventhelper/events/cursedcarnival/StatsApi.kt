@@ -2,27 +2,15 @@ package de.derniklaas.mccislandeventhelper.events.cursedcarnival
 
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
-import de.derniklaas.mccislandeventhelper.MccIslandEventHelperClient.Companion.MOD_ID
 import de.derniklaas.mccislandeventhelper.events.cursedcarnival.data.ScrapColor
-import java.net.URI
-import java.net.http.HttpClient
+import de.derniklaas.mccislandeventhelper.util.StatsHttp
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
-import java.time.Duration
 import java.util.concurrent.CompletableFuture
-import net.fabricmc.loader.api.FabricLoader
 
 object StatsApi {
 
-    private val ENDPOINT = URI.create("https://stats.derniklaas.de/api/player/inventory")
-
-    private val userAgent: String by lazy {
-        val version =
-            FabricLoader.getInstance().getModContainer(MOD_ID).map { it.metadata.version.friendlyString }.orElse("dev")
-        "MCCIslandEventHelper/$version"
-    }
-
-    private val client: HttpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
+    private const val PATH = "/api/player/inventory"
 
     sealed interface Result {
         data class Counts(val counts: Map<ScrapColor, Int>) : Result
@@ -32,14 +20,12 @@ object StatsApi {
 
     fun fetchScraps(username: String): CompletableFuture<Result> {
         val body = JsonObject().apply { addProperty("username", username) }.toString()
-        val request = HttpRequest.newBuilder(ENDPOINT)
-            .timeout(Duration.ofSeconds(10))
+        val request = StatsHttp.request(PATH)
             .header("Content-Type", "application/json")
-            .header("User-Agent", userAgent)
             .POST(HttpRequest.BodyPublishers.ofString(body))
             .build()
-        return client.sendAsync(request, HttpResponse.BodyHandlers.ofString()).thenApply { response ->
-            check(response.statusCode() == 200) { "stats.derniklaas.de answered ${response.statusCode()}" }
+        return StatsHttp.client.sendAsync(request, HttpResponse.BodyHandlers.ofString()).thenApply { response ->
+            check(response.statusCode() == 200) { "${StatsHttp.HOST} answered ${response.statusCode()}" }
             parse(response.body())
         }
     }

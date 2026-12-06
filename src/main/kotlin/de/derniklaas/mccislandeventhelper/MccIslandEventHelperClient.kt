@@ -8,6 +8,7 @@ import de.derniklaas.mccislandeventhelper.events.seamonsters.SeaMonsters
 import de.derniklaas.mccislandeventhelper.features.races.Races
 import de.derniklaas.mccislandeventhelper.glyphs.IconGlyphs
 import de.derniklaas.mccislandeventhelper.hud.HudWidgets
+import de.derniklaas.mccislandeventhelper.remote.Remote
 import net.fabricmc.api.ClientModInitializer
 
 class MccIslandEventHelperClient : ClientModInitializer {
@@ -19,6 +20,7 @@ class MccIslandEventHelperClient : ClientModInitializer {
     override fun onInitializeClient() {
         EventHelperConfig.load()
         MccIsland.register()
+        Remote.register()
         MccLocation.register()
         IconGlyphs.register()
         ConfigCommand.register()
