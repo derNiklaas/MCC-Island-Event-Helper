@@ -1,6 +1,5 @@
 package de.derniklaas.mccislandeventhelper.events.cursedcarnival
 
-import de.derniklaas.mccislandeventhelper.MccIsland
 import de.derniklaas.mccislandeventhelper.MccIslandEventHelperClient.Companion.MOD_ID
 import de.derniklaas.mccislandeventhelper.config.EventHelperConfig
 import de.derniklaas.mccislandeventhelper.events.cursedcarnival.data.ScrapColor
@@ -39,36 +38,41 @@ object CursedCarnival {
 
     private val countdown = object : HudWidget() {
         override fun shouldShow() =
-            with(EventHelperConfig.instance) { active("cursed_carnival.countdown", cursedCarnivalCountdown) } &&
-                CarnivalSchedule.next(Instant.now()) != null
+            CarnivalFeatures.countdown.isActive && CarnivalSchedule.next(Instant.now()) != null
 
-        override fun showInGames() =
-            with(EventHelperConfig.instance) { active("cursed_carnival.countdown_in_games", cursedCarnivalCountdownInGames) }
+        override fun showInGames() = CarnivalFeatures.countdownInGames.isActive
 
         override fun create(x: Int, y: Int): EventHelperDialog = CountdownDialog(x, y)
 
         override var x: Int
             get() = EventHelperConfig.instance.cursedCarnivalCountdownX
-            set(value) { EventHelperConfig.instance.cursedCarnivalCountdownX = value }
+            set(value) {
+                EventHelperConfig.instance.cursedCarnivalCountdownX = value
+            }
 
         override var y: Int
             get() = EventHelperConfig.instance.cursedCarnivalCountdownY
-            set(value) { EventHelperConfig.instance.cursedCarnivalCountdownY = value }
+            set(value) {
+                EventHelperConfig.instance.cursedCarnivalCountdownY = value
+            }
     }
 
     private val scraps = object : HudWidget() {
-        override fun shouldShow() =
-            with(EventHelperConfig.instance) { active("cursed_carnival.scraps", cursedCarnivalScraps) } && isRunning()
+        override fun shouldShow() = CarnivalFeatures.scraps.isActive
 
         override fun create(x: Int, y: Int): EventHelperDialog = ScrapDialog(x, y)
 
         override var x: Int
             get() = EventHelperConfig.instance.cursedCarnivalScrapsX
-            set(value) { EventHelperConfig.instance.cursedCarnivalScrapsX = value }
+            set(value) {
+                EventHelperConfig.instance.cursedCarnivalScrapsX = value
+            }
 
         override var y: Int
             get() = EventHelperConfig.instance.cursedCarnivalScrapsY
-            set(value) { EventHelperConfig.instance.cursedCarnivalScrapsY = value }
+            set(value) {
+                EventHelperConfig.instance.cursedCarnivalScrapsY = value
+            }
     }
 
     fun register() {
@@ -85,7 +89,7 @@ object CursedCarnival {
         }
         EventHelperConfig.onSave {
             scraps.refresh()
-            if (isTracking()) requestApiCounts(Minecraft.getInstance())
+            if (CarnivalFeatures.scraps.isAvailable) requestApiCounts(Minecraft.getInstance())
         }
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ ->
             apiRequested = false
@@ -93,16 +97,18 @@ object CursedCarnival {
         }
 
         ClientReceiveMessageEvents.GAME.register { message, overlay ->
-            if (overlay || !isTracking()) return@register
+            if (overlay || !CarnivalFeatures.scraps.isAvailable) return@register
             val gain = ScrapParsers.parseGain(message.string) ?: return@register
             ScrapTracker.add(gain.color, gain.amount)
         }
 
         ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->
-            if (!isTracking() || screen !is AbstractContainerScreen<*>) return@register
-            val title = screen.title.string.filterNot { it.isSurrogate() || Character.getType(it) == Character.PRIVATE_USE.toInt() }
+            if (!CarnivalFeatures.scraps.isAvailable || screen !is AbstractContainerScreen<*>) return@register
+            val title =
+                screen.title.string.filterNot { it.isSurrogate() || Character.getType(it) == Character.PRIVATE_USE.toInt() }
             if (title.startsWith("NAVIGATOR")) {
-                ScreenEvents.afterTick(screen).register { ScrapRotation.readNavigator(menuItems(screen), Instant.now()) }
+                ScreenEvents.afterTick(screen)
+                    .register { ScrapRotation.readNavigator(menuItems(screen), Instant.now()) }
                 return@register
             }
             val infinibag = title.startsWith("INFINIBAG")
@@ -114,12 +120,10 @@ object CursedCarnival {
         screen.menu.slots.filter { it.container !is Inventory }.map { it.item }
 
     private fun startTracking(client: Minecraft) {
-        if (!isTracking()) return
+        if (!CarnivalFeatures.scraps.isAvailable) return
         ScrapTracker.startSession(client.user.profileId)
         requestApiCounts(client)
     }
-
-    private fun isTracking() = MccIsland.isConnected && isRunning() && !Remote.isDisabled("cursed_carnival.scraps")
 
     private fun readMenu(screen: AbstractContainerScreen<*>, infinibag: Boolean) {
         val bagged = EnumMap(ScrapColor.entries.associateWith { 0 })
@@ -147,8 +151,7 @@ object CursedCarnival {
             ?.getInt("mcc:amount")?.getOrNull()
 
     private fun requestApiCounts(client: Minecraft) {
-        val config = EventHelperConfig.instance
-        if (apiRequested || !config.active("cursed_carnival.stats_api", config.cursedCarnivalStatsApi)) return
+        if (apiRequested || !CarnivalFeatures.statsApi.isActive) return
         apiRequested = true
         StatsApi.fetchScraps(client.user.name).whenComplete { result, error ->
             client.execute {

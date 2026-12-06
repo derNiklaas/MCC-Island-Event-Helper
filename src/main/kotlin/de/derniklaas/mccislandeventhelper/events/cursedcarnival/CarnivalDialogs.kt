@@ -4,7 +4,6 @@ import com.noxcrew.sheeplib.layout.LinearLayout
 import com.noxcrew.sheeplib.layout.grid
 import com.noxcrew.sheeplib.layout.linear
 import de.derniklaas.mccislandeventhelper.MccIslandEventHelperClient.Companion.MOD_ID
-import de.derniklaas.mccislandeventhelper.config.EventHelperConfig
 import de.derniklaas.mccislandeventhelper.events.cursedcarnival.data.CarnivalActivity
 import de.derniklaas.mccislandeventhelper.events.cursedcarnival.data.ScrapColor
 import de.derniklaas.mccislandeventhelper.glyphs.IconGlyphs
@@ -74,9 +73,7 @@ class ScrapDialog(x: Int, y: Int) : EventHelperDialog(
         val font = Minecraft.getInstance().font
         val counts = ScrapTracker.snapshot
         val missing = TicketMath.missingForNext(counts)
-        val showGames = with(EventHelperConfig.instance) {
-            active("cursed_carnival.scrap_games", cursedCarnivalScrapGames)
-        }
+        val showGames = CarnivalFeatures.scrapGames.isActive
 
         +grid {
             ScrapColor.entries.forEachIndexed { column, color ->

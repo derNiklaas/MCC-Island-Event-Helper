@@ -32,18 +32,21 @@ object Races {
 
     private val splits = object : HudWidget() {
         override fun shouldShow() =
-            with(EventHelperConfig.instance) { active("races.splits", raceSplits) } &&
-                (RaceTracker.isShowing || MedalTimes.nearbyCourse != null)
+            RaceFeatures.splits.isActive && (RaceTracker.isShowing || MedalTimes.nearbyCourse != null)
 
         override fun create(x: Int, y: Int): EventHelperDialog = SplitsDialog(x, y)
 
         override var x: Int
             get() = EventHelperConfig.instance.raceSplitsX
-            set(value) { EventHelperConfig.instance.raceSplitsX = value }
+            set(value) {
+                EventHelperConfig.instance.raceSplitsX = value
+            }
 
         override var y: Int
             get() = EventHelperConfig.instance.raceSplitsY
-            set(value) { EventHelperConfig.instance.raceSplitsY = value }
+            set(value) {
+                EventHelperConfig.instance.raceSplitsY = value
+            }
     }
 
     fun register() {
@@ -65,8 +68,7 @@ object Races {
             sendSummary(result)
         }
         RaceTracker.onSplit { run, checkpoint ->
-            val config = EventHelperConfig.instance
-            if (!config.active("races.split_subtitle", config.raceSplitSubtitle)) return@onSplit
+            if (!RaceFeatures.splitSubtitle.isActive) return@onSplit
             splitDelta(run, checkpoint, run.checkpointCount())?.let(::showSubtitle)
         }
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> pendingSummary = null }
@@ -80,12 +82,12 @@ object Races {
     }
 
     internal fun registerNoxesiumListener() {
-        MccPackets.CLIENTBOUND_MCC_STATISTIC.addListener(this, ClientboundMccStatisticPacket::class.java) { _, packet, _ ->
+        MccPackets.CLIENTBOUND_MCC_STATISTIC.addListener(
+            this, ClientboundMccStatisticPacket::class.java
+        ) { _, packet, _ ->
             RaceTracker.onStatistic(packet.statistic(), packet.value())
         }
     }
-
-    fun isTracking(): Boolean = EventHelperConfig.instance.enabled && MccIsland.isConnected && !Remote.isDisabled("races")
 
     private fun showSubtitle(text: Component) {
         val connection = Minecraft.getInstance().connection ?: return
@@ -97,8 +99,7 @@ object Races {
     }
 
     private fun withFinishDelta(message: Component): Component {
-        val config = EventHelperConfig.instance
-        if (!isTracking() || !config.active("races.finish_message", config.raceFinishMessage)) return message
+        if (!RaceFeatures.finishMessage.isActive) return message
         val finished = RaceParsers.parseChat(message.string) as? RaceMessage.Finished ?: return message
         val run = RaceTracker.run?.takeIf { it.course == finished.course } ?: return message
         val pb = run.comparison.pbMillis ?: return message
@@ -109,14 +110,12 @@ object Races {
             else -> ChatFormatting.GRAY
         }
         val suffix = Component.literal(" (").withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(RaceParsers.formatDelta(delta)).withStyle(color))
-            .append(")")
+            .append(Component.literal(RaceParsers.formatDelta(delta)).withStyle(color)).append(")")
         return message.copy().append(suffix)
     }
 
     private fun sendSummary(result: RaceResult) {
-        val config = EventHelperConfig.instance
-        if (!config.active("races.finish_message", config.raceFinishMessage)) return
+        if (!RaceFeatures.finishMessage.isActive) return
         val player = Minecraft.getInstance().player ?: return
 
         val parts = mutableListOf<Component>()

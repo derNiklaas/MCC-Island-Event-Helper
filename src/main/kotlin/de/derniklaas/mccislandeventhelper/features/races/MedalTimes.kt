@@ -30,7 +30,7 @@ object MedalTimes {
     fun register() {
         ClientTickEvents.END_CLIENT_TICK.register { client ->
             if (++ticks % SCAN_INTERVAL_TICKS != 0) return@register
-            if (Races.isTracking()) scan(client) else setNearby(null)
+            if (RaceFeatures.isActive) scan(client) else setNearby(null)
         }
     }
 

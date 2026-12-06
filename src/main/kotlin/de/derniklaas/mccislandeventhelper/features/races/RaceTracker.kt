@@ -41,11 +41,11 @@ object RaceTracker {
 
     fun register() {
         ClientReceiveMessageEvents.GAME.register { message, overlay ->
-            if (overlay || !Races.isTracking()) return@register
+            if (overlay || !RaceFeatures.isActive) return@register
             RaceParsers.parseChat(message.string)?.let { handle(it, System.nanoTime()) }
         }
         ActionBar.onReceive { text ->
-            if (!Races.isTracking()) return@onReceive
+            if (!RaceFeatures.isActive) return@onReceive
             RaceParsers.parseTimer(text.string)?.let { onTimer(it, System.nanoTime()) }
         }
         ClientTickEvents.END_CLIENT_TICK.register { tick(System.nanoTime()) }
@@ -68,6 +68,7 @@ object RaceTracker {
                 statistic = null
                 RaceRecords.countAttempt(message.course)
             }
+
             is RaceMessage.Ended -> if (run?.course == message.course) run = null else return
             is RaceMessage.Captured -> {
                 val current = run?.takeUnless { it.isFinished } ?: return
@@ -75,6 +76,7 @@ object RaceTracker {
                 current.splits[message.checkpoint] = current.elapsedMillis(now).coerceIn(floor, floor + 999)
                 splitListeners.forEach { it(current, message.checkpoint) }
             }
+
             is RaceMessage.Finished -> {
                 val current = run?.takeIf { it.course == message.course && !it.isFinished } ?: return
                 current.finishMillis = message.millis

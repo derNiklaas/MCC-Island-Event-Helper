@@ -68,7 +68,8 @@ object RaceRecords {
 
         var newBestSegments = 0
         if (splits != null) {
-            val segments = (splits + millis).let { times -> times.mapIndexed { i, time -> time - (times.getOrNull(i - 1) ?: 0) } }
+            val segments =
+                (splits + millis).let { times -> times.mapIndexed { i, time -> time - (times.getOrNull(i - 1) ?: 0) } }
             record.bestSegments = if (record.bestSegments.size != segments.size) {
                 segments
             } else {
@@ -120,12 +121,21 @@ object RaceRecords {
             val root = readFile()
             val players = root.getAsJsonObject("players") ?: JsonObject().also { root.add("players", it) }
             playerId?.let { player ->
-                players.add(player.toString(), JsonObject().apply { records.forEach { (key, record) -> add(key, writeRecord(record)) } })
+                players.add(
+                    player.toString(),
+                    JsonObject().apply { records.forEach { (key, record) -> add(key, writeRecord(record)) } })
             }
             if (loadedMedals) {
                 root.add("medals", JsonObject().apply {
                     medals.forEach { (course, thresholds) ->
-                        add(course, JsonObject().apply { thresholds.forEach { (medal, millis) -> addProperty(medal.name, millis) } })
+                        add(
+                            course, JsonObject().apply {
+                                thresholds.forEach { (medal, millis) ->
+                                    addProperty(
+                                        medal.name, millis
+                                    )
+                                }
+                            })
                     }
                 })
             }

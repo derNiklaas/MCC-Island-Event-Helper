@@ -1,7 +1,6 @@
 package de.derniklaas.mccislandeventhelper.config
 
 import de.derniklaas.mccislandeventhelper.MccIslandEventHelperClient.Companion.MOD_ID
-import de.derniklaas.mccislandeventhelper.remote.Remote
 import de.derniklaas.mccislandeventhelper.util.ModFiles
 import dev.isxander.yacl3.config.v2.api.ConfigClassHandler
 import dev.isxander.yacl3.config.v2.api.SerialEntry
@@ -85,8 +84,6 @@ class EventHelperConfig {
     @JvmField
     @SerialEntry
     var raceSplitsY: Int = 120
-
-    fun active(feature: String, toggle: Boolean): Boolean = enabled && toggle && !Remote.isDisabled(feature)
 
     companion object {
 

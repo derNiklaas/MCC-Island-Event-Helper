@@ -4,9 +4,10 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
-import de.derniklaas.mccislandeventhelper.MccIsland
 import de.derniklaas.mccislandeventhelper.MccIslandEventHelperClient.Companion.MOD_ID
 import de.derniklaas.mccislandeventhelper.config.EventHelperConfig
+import de.derniklaas.mccislandeventhelper.config.Features
+import de.derniklaas.mccislandeventhelper.config.GeneralFeatures
 import de.derniklaas.mccislandeventhelper.util.ModFiles
 import de.derniklaas.mccislandeventhelper.util.ModInfo
 import de.derniklaas.mccislandeventhelper.util.StatsHttp
@@ -27,7 +28,13 @@ object Remote {
 
     @Volatile
     var data: RemoteData? = null
-        private set
+        private set(value) {
+            field = value
+            disabled = value?.disabled?.mapTo(HashSet()) { it.feature }.orEmpty()
+        }
+
+    @Volatile
+    private var disabled: Set<String> = emptySet()
 
     var inFlight = false
         private set
@@ -38,13 +45,13 @@ object Remote {
     private val listeners = mutableListOf<() -> Unit>()
 
     fun register() {
-        if (EventHelperConfig.instance.remoteData) {
+        if (GeneralFeatures.remoteData.isOn) {
             load()
             loaded = true
         }
         ClientPlayConnectionEvents.JOIN.register { _, _, client -> refresh(client) }
         EventHelperConfig.onSave {
-            val on = EventHelperConfig.instance.remoteData
+            val on = GeneralFeatures.remoteData.isOn
             if (on == loaded) return@onSave
             if (on) load() else clear()
             loaded = on
@@ -60,16 +67,7 @@ object Remote {
 
     fun endsAt(id: String, fallback: Instant): Instant = data?.events?.get(id)?.endsAt ?: fallback
 
-    fun isDisabled(feature: String): Boolean {
-        val disabled = data?.disabled ?: return false
-        val category = feature.substringBefore('.')
-        return disabled.any { it.feature == feature || it.feature == category }
-    }
-
-    fun isAllowed(): Boolean {
-        val config = EventHelperConfig.instance
-        return config.enabled && config.remoteData && MccIsland.isConnected
-    }
+    fun isDisabled(id: String): Boolean = id in disabled
 
     fun shouldNotify(version: Version): Boolean {
         val notified = notifiedVersion?.let(::parseVersion) ?: return true
@@ -82,7 +80,7 @@ object Remote {
     }
 
     private fun refresh(client: Minecraft) {
-        if (!isAllowed() || inFlight) return
+        if (!GeneralFeatures.remoteData.isActive || inFlight) return
         inFlight = true
         RemoteApi.fetch().whenComplete { json, error ->
             client.execute { finish(json, error) }
@@ -91,13 +89,15 @@ object Remote {
 
     private fun finish(json: JsonElement?, error: Throwable?) {
         inFlight = false
-        if (!EventHelperConfig.instance.remoteData) return
+        if (!GeneralFeatures.remoteData.isOn) return
         if (error != null || json == null) {
             logger.warn("Couldn't load event data from {}", StatsHttp.HOST, error)
             return
         }
         response = json
         data = parse(json)
+        disabled.filter { Features.langKey(it) == null }
+            .forEach { logger.warn("Schedule file disables unknown or unswitchable feature '{}'", it) }
         save()
         listeners.forEach { it() }
     }
@@ -136,12 +136,11 @@ object Remote {
         }
     }
 
-    private fun parseVersion(text: String): Version? =
-        try {
-            SemanticVersion.parse(text)
-        } catch (_: VersionParsingException) {
-            null
-        }
+    private fun parseVersion(text: String): Version? = try {
+        SemanticVersion.parse(text)
+    } catch (_: VersionParsingException) {
+        null
+    }
 
     private fun JsonObject.string(name: String): String? =
         get(name)?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }?.asString

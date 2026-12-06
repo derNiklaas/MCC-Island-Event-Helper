@@ -4,105 +4,55 @@ import de.derniklaas.mccislandeventhelper.MccIslandEventHelperClient.Companion.M
 import dev.isxander.yacl3.api.OptionDescription
 import dev.isxander.yacl3.dsl.OptionRegistrar
 import dev.isxander.yacl3.dsl.YetAnotherConfigLib
-import dev.isxander.yacl3.dsl.binding
 import dev.isxander.yacl3.dsl.controller
 import dev.isxander.yacl3.dsl.tickBox
-import kotlin.reflect.KMutableProperty0
+import kotlin.reflect.KMutableProperty1
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 
 object ConfigScreen {
 
     fun create(parent: Screen?): Screen {
-        val config = EventHelperConfig.instance
-        val defaults = EventHelperConfig.defaults
-
         return YetAnotherConfigLib(MOD_ID) {
             title(Component.translatable("config.$MOD_ID.title"))
             save { EventHelperConfig.save() }
 
-            categories.register("general") {
-                name(Component.translatable("config.$MOD_ID.general"))
-                rootOptions.toggle("general", "enabled", config::enabled, defaults.enabled)
-                rootOptions.toggle("general", "remote_data", config::remoteData, defaults.remoteData)
-                rootOptions.toggle("general", "update_notices", config::updateNotices, defaults.updateNotices)
+            categories.register(GeneralFeatures.id) {
+                name(Component.translatable(GeneralFeatures.langKey))
+                rootOptions.toggle("enabled", "${GeneralFeatures.langKey}.enabled", EventHelperConfig::enabled)
+                GeneralFeatures.features.forEach { rootOptions.toggle(it) }
             }
 
-            categories.register("races") {
-                name(Component.translatable("config.$MOD_ID.races"))
-                rootOptions.toggle("races", "splits", config::raceSplits, defaults.raceSplits)
-                rootOptions.toggle(
-                    "races",
-                    "splits_compact",
-                    config::raceSplitsCompact,
-                    defaults.raceSplitsCompact,
-                )
-                rootOptions.toggle(
-                    "races",
-                    "split_subtitle",
-                    config::raceSplitSubtitle,
-                    defaults.raceSplitSubtitle,
-                )
-                rootOptions.toggle("races", "finish_message", config::raceFinishMessage, defaults.raceFinishMessage)
-            }
-
-            categories.register("sea_monsters") {
-                name(Component.translatable("config.$MOD_ID.sea_monsters"))
-                rootOptions.toggle(
-                    "sea_monsters",
-                    "location_hearts",
-                    config::seaMonstersLocationHearts,
-                    defaults.seaMonstersLocationHearts,
-                )
-            }
-
-            categories.register("cursed_carnival") {
-                name(Component.translatable("config.$MOD_ID.cursed_carnival"))
-                rootOptions.toggle(
-                    "cursed_carnival",
-                    "countdown",
-                    config::cursedCarnivalCountdown,
-                    defaults.cursedCarnivalCountdown,
-                )
-                rootOptions.toggle(
-                    "cursed_carnival",
-                    "countdown_in_games",
-                    config::cursedCarnivalCountdownInGames,
-                    defaults.cursedCarnivalCountdownInGames,
-                )
-                rootOptions.toggle(
-                    "cursed_carnival",
-                    "scraps",
-                    config::cursedCarnivalScraps,
-                    defaults.cursedCarnivalScraps,
-                )
-                rootOptions.toggle(
-                    "cursed_carnival",
-                    "scrap_games",
-                    config::cursedCarnivalScrapGames,
-                    defaults.cursedCarnivalScrapGames,
-                )
-                rootOptions.toggle(
-                    "cursed_carnival",
-                    "stats_api",
-                    config::cursedCarnivalStatsApi,
-                    defaults.cursedCarnivalStatsApi,
-                )
+            Features.categories.forEach { category ->
+                categories.register(category.id) {
+                    name(Component.translatable(category.langKey))
+                    category.features.forEach { rootOptions.toggle(it) }
+                }
             }
         }.generateScreen(parent)
     }
 
-private fun OptionRegistrar.toggle(
-        category: String,
+    private fun OptionRegistrar.toggle(feature: Feature) {
+        val parent = feature.parent
+        val mentions = if (parent == null) {
+            emptyArray()
+        } else {
+            arrayOf<Any>(Component.translatable(parent.langKey), Component.translatable(parent.category.langKey))
+        }
+        toggle(feature.option, feature.langKey, feature.setting, *mentions)
+    }
+
+    private fun OptionRegistrar.toggle(
         option: String,
-        property: KMutableProperty0<Boolean>,
-        default: Boolean,
+        key: String,
+        setting: KMutableProperty1<EventHelperConfig, Boolean>,
+        vararg mentions: Any,
     ) {
-        val key = "config.$MOD_ID.$category.$option"
+        val config = EventHelperConfig.instance
         register(option) {
             name(Component.translatable(key))
-            description(OptionDescription.of(Component.translatable("$key.description")))
-            binding(property, default)
+            description(OptionDescription.of(Component.translatable("$key.description", *mentions)))
+            binding(setting.get(EventHelperConfig.defaults), { setting.get(config) }, { setting.set(config, it) })
             controller = tickBox()
         }
     }

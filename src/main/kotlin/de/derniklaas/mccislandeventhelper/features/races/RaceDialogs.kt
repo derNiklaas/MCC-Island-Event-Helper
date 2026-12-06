@@ -4,7 +4,6 @@ import com.noxcrew.sheeplib.LayoutConstants
 import com.noxcrew.sheeplib.layout.grid
 import com.noxcrew.sheeplib.layout.linear
 import de.derniklaas.mccislandeventhelper.MccIslandEventHelperClient.Companion.MOD_ID
-import de.derniklaas.mccislandeventhelper.config.EventHelperConfig
 import de.derniklaas.mccislandeventhelper.features.races.data.Comparison
 import de.derniklaas.mccislandeventhelper.features.races.data.Medal
 import de.derniklaas.mccislandeventhelper.features.races.data.RaceRun
@@ -32,7 +31,8 @@ private fun splitTime(run: RaceRun, checkpoint: Int, count: Int): Long? =
     if (checkpoint > count) run.finishMillis else run.splits[checkpoint]
 
 private fun pbTime(comparison: Comparison, checkpoint: Int, count: Int): Long? =
-    if (checkpoint > count) comparison.pbMillis else comparison.pbSplits.takeIf { it.size == count }?.get(checkpoint - 1)
+    if (checkpoint > count) comparison.pbMillis else comparison.pbSplits.takeIf { it.size == count }
+        ?.get(checkpoint - 1)
 
 private fun segment(run: RaceRun, checkpoint: Int, count: Int): Long? {
     val time = splitTime(run, checkpoint, count) ?: return null
@@ -92,9 +92,17 @@ class SplitsDialog(x: Int, y: Int, private val course: String? = currentCourse()
 
         val pbMillis = comparison.pbMillis
         when {
-            run == null && pbMillis != null -> +StringWidget(timeWithMedal("$KEY.personal_best", pbMillis, thresholds), font)
-            run != null && pbMillis != null && comparison.pbSplits.size == count ->
-                +StringWidget(timeWithMedal("$KEY.pace", pace(run, comparison, count), thresholds), font)
+            run == null && pbMillis != null -> +StringWidget(
+                timeWithMedal("$KEY.personal_best", pbMillis, thresholds), font
+            )
+
+            run != null && pbMillis != null && comparison.pbSplits.size == count -> +StringWidget(
+                timeWithMedal(
+                    "$KEY.pace",
+                    pace(run, comparison, count),
+                    thresholds
+                ), font
+            )
         }
         if ((run == null || pbMillis == null) && thresholds.isNotEmpty()) +StringWidget(medalTimes(thresholds), font)
 
@@ -120,14 +128,14 @@ class SplitsDialog(x: Int, y: Int, private val course: String? = currentCourse()
     }
 
     private fun checkpointLabel(checkpoint: Int): Component {
-        val flag = IconGlyphs.icon(CHECKPOINT_ICON)
-            ?: return Component.translatable("$KEY.checkpoint", checkpoint).withStyle(ChatFormatting.GRAY)
+        val flag = IconGlyphs.icon(CHECKPOINT_ICON) ?: return Component.translatable("$KEY.checkpoint", checkpoint)
+            .withStyle(ChatFormatting.GRAY)
         return Component.empty().append(flag).append(Component.literal(" $checkpoint").withStyle(ChatFormatting.GRAY))
     }
 
     private fun visibleCheckpoints(run: RaceRun?, count: Int): List<Int> {
         val all = (1..count + 1).toList()
-        val compact = with(EventHelperConfig.instance) { active("races.splits_compact", raceSplitsCompact) }
+        val compact = RaceFeatures.splitsCompact.isActive
         if (!compact || run?.isFinished == true) return all
         val current = (run?.splits?.keys?.maxOrNull() ?: 0) + 1
         val first = (current - 1).coerceIn(1, maxOf(1, all.size - COMPACT_ROWS + 1))
@@ -148,8 +156,9 @@ class SplitsDialog(x: Int, y: Int, private val course: String? = currentCourse()
     }
 
     private fun timeWithMedal(key: String, millis: Long, thresholds: Map<Medal, Long>): Component {
-        val line = Component.translatable(key, Component.literal(RaceParsers.formatTime(millis)).withStyle(ChatFormatting.WHITE))
-            .withStyle(ChatFormatting.GRAY)
+        val line = Component.translatable(
+            key, Component.literal(RaceParsers.formatTime(millis)).withStyle(ChatFormatting.WHITE)
+        ).withStyle(ChatFormatting.GRAY)
         Medal.earned(millis, thresholds)?.let { line.append(" ").append(medalName(it)) }
         return line
     }
