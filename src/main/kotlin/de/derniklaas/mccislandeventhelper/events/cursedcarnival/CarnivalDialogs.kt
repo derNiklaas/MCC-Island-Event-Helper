@@ -9,8 +9,7 @@ import de.derniklaas.mccislandeventhelper.events.cursedcarnival.data.ScrapColor
 import de.derniklaas.mccislandeventhelper.glyphs.IconGlyphs
 import de.derniklaas.mccislandeventhelper.hud.EventHelperDialog
 import de.derniklaas.mccislandeventhelper.hud.ItemIconWidget
-import de.derniklaas.mccislandeventhelper.hud.LiveTextWidget
-import java.time.Instant
+import de.derniklaas.mccislandeventhelper.hud.CountdownDialog
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.components.StringWidget
@@ -34,34 +33,14 @@ private fun ticketIcon(): Component = Component.`object`(
     AtlasSprite(AtlasSprite.DEFAULT_ATLAS, ScrapColor.TICKET_MODEL),
 )
 
-class CountdownDialog(x: Int, y: Int) : EventHelperDialog(
+fun carnivalCountdownDialog(x: Int, y: Int): CountdownDialog<CarnivalActivity> = CountdownDialog(
     x,
     y,
     titleWithIcon(cursedCarnivalIcon(), Component.translatable("$KEY.countdown.title")),
-) {
-
-    override fun content() = linear(LinearLayout.Orientation.VERTICAL) {
-        val font = Minecraft.getInstance().font
-        val widest = CarnivalActivity.entries.maxOf { font.width(line(it, "15:00", soon = false)) }
-        +LiveTextWidget(widest) {
-            val now = Instant.now()
-            val next = CarnivalSchedule.next(now) ?: return@LiveTextWidget Component.empty()
-            val remaining = next.startsAt.toEpochMilli() - now.toEpochMilli()
-            line(next.activity, CarnivalSchedule.formatRemaining(now, next.startsAt), soon = remaining <= SOON_MILLIS)
-        }
-    }
-
-    private fun line(activity: CarnivalActivity, time: String, soon: Boolean): Component =
-        Component.translatable(
-            "$KEY.countdown.next",
-            Component.literal(activity.displayName).withStyle(ChatFormatting.WHITE),
-            Component.literal(time).withStyle(if (soon) ChatFormatting.YELLOW else ChatFormatting.WHITE),
-        ).withStyle(ChatFormatting.GRAY)
-
-    private companion object {
-        const val SOON_MILLIS = 60_000L
-    }
-}
+    CursedCarnival.schedule,
+    "$KEY.countdown.next",
+    "$KEY.countdown.running",
+) { Component.literal(it.displayName) }
 
 class ScrapDialog(x: Int, y: Int) : EventHelperDialog(
     x,

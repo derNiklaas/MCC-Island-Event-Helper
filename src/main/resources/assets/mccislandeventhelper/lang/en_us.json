@@ -15,7 +15,7 @@
 
   "config.mccislandeventhelper.cursed_carnival": "Cursed Carnival",
   "config.mccislandeventhelper.cursed_carnival.countdown": "Activity countdown",
-  "config.mccislandeventhelper.cursed_carnival.countdown.description": "Shows which Carnival Activity starts next and how long until it does start.\n\nOnly visible in Lobbies and on Fishing Islands by default.",
+  "config.mccislandeventhelper.cursed_carnival.countdown.description": "Shows which Carnival Activity starts next and how long until it does start. The time turns yellow during the minute before the start, when players can gather. While an activity is running, says so instead, so you can still join late.\n\nOnly visible in Lobbies and on Fishing Islands by default.",
   "config.mccislandeventhelper.cursed_carnival.countdown_in_games": "Show countdown in games",
   "config.mccislandeventhelper.cursed_carnival.countdown_in_games.description": "When enabled, the '%1$s' widget will always be visible.",
   "config.mccislandeventhelper.cursed_carnival.scraps": "Ticket Scrap tracker",
@@ -35,12 +35,23 @@
   "config.mccislandeventhelper.races.finish_message": "Add race summary to finish message",
   "config.mccislandeventhelper.races.finish_message.description": "Adds the difference to your personal best to the finish message and says when you set a new personal best or new best segments.\n\nOnly you can see this.",
 
-  "hud.mccislandeventhelper.cursed_carnival.countdown.title": "Next Carnival Activity",
+  "config.mccislandeventhelper.winter": "Winter Event",
+  "config.mccislandeventhelper.winter.hub_race_countdown": "Hub Race countdown",
+  "config.mccislandeventhelper.winter.hub_race_countdown.description": "Shows which course the next Hub Race runs on and how long until it starts. The time turns yellow during the minute before the start, when players can gather. While a Hub Race is running, shows its course instead, so you can still join late.\n\nOnly visible in Lobbies and on Fishing Islands.",
+
+  "hud.mccislandeventhelper.cursed_carnival.countdown.title": "Carnival Activities",
   "hud.mccislandeventhelper.cursed_carnival.countdown.next": "%s in %s",
+  "hud.mccislandeventhelper.cursed_carnival.countdown.running": "%s is currently running",
   "hud.mccislandeventhelper.cursed_carnival.scraps.title": "Ticket Scrap",
   "hud.mccislandeventhelper.cursed_carnival.scraps.craftable.one": "You can craft 1 ticket",
   "hud.mccislandeventhelper.cursed_carnival.scraps.craftable.many": "You can craft %s tickets",
   "hud.mccislandeventhelper.cursed_carnival.scraps.missing": "Missing: %s",
+
+  "hud.mccislandeventhelper.winter.hub_race.title": "Hub Races",
+  "hud.mccislandeventhelper.winter.hub_race.next": "%s in %s",
+  "hud.mccislandeventhelper.winter.hub_race.running": "%s is currently running",
+  "hud.mccislandeventhelper.winter.hub_race.course_1": "Course 1",
+  "hud.mccislandeventhelper.winter.hub_race.course_2": "Course 2",
 
   "hud.mccislandeventhelper.races.splits.title": "Race Splits",
   "hud.mccislandeventhelper.races.splits.title.course": "%s Splits",

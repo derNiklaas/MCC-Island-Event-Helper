@@ -5,6 +5,7 @@ import de.derniklaas.mccislandeventhelper.config.EventHelperConfig
 import de.derniklaas.mccislandeventhelper.debug.CaptureLogger
 import de.derniklaas.mccislandeventhelper.events.cursedcarnival.CursedCarnival
 import de.derniklaas.mccislandeventhelper.events.seamonsters.SeaMonsters
+import de.derniklaas.mccislandeventhelper.events.winter.Winter
 import de.derniklaas.mccislandeventhelper.features.races.Races
 import de.derniklaas.mccislandeventhelper.glyphs.IconGlyphs
 import de.derniklaas.mccislandeventhelper.hud.HudWidgets
@@ -28,6 +29,7 @@ class MccIslandEventHelperClient : ClientModInitializer {
 
         SeaMonsters.register()
         CursedCarnival.register()
+        Winter.register()
         Races.register()
 
         HudWidgets.register()

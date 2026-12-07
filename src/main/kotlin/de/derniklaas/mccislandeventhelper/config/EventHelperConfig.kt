@@ -85,6 +85,18 @@ class EventHelperConfig {
     @SerialEntry
     var raceSplitsY: Int = 120
 
+    @JvmField
+    @SerialEntry
+    var winterHubRaceCountdown: Boolean = true
+
+    @JvmField
+    @SerialEntry
+    var winterHubRaceCountdownX: Int = 5
+
+    @JvmField
+    @SerialEntry
+    var winterHubRaceCountdownY: Int = 5
+
     companion object {
 
         val HANDLER: ConfigClassHandler<EventHelperConfig> =

@@ -2,11 +2,13 @@ package de.derniklaas.mccislandeventhelper.events.cursedcarnival
 
 import de.derniklaas.mccislandeventhelper.MccIslandEventHelperClient.Companion.MOD_ID
 import de.derniklaas.mccislandeventhelper.config.EventHelperConfig
+import de.derniklaas.mccislandeventhelper.events.cursedcarnival.data.CarnivalActivity
 import de.derniklaas.mccislandeventhelper.events.cursedcarnival.data.ScrapColor
 import de.derniklaas.mccislandeventhelper.hud.EventHelperDialog
 import de.derniklaas.mccislandeventhelper.hud.HudWidget
 import de.derniklaas.mccislandeventhelper.hud.HudWidgets
 import de.derniklaas.mccislandeventhelper.remote.Remote
+import de.derniklaas.mccislandeventhelper.util.SlotSchedule
 import de.derniklaas.mccislandeventhelper.util.StatsHttp
 import java.time.Instant
 import java.util.EnumMap
@@ -36,13 +38,21 @@ object CursedCarnival {
 
     fun isRunning(now: Instant = Instant.now()): Boolean = now.isBefore(endsAt())
 
+    val schedule = SlotSchedule(
+        15,
+        CarnivalActivity.entries.associateBy(CarnivalActivity::minute),
+        ::endsAt,
+        gatherMinutes = 1,
+        runMinutes = 5,
+    )
+
     private val countdown = object : HudWidget() {
         override fun shouldShow() =
-            CarnivalFeatures.countdown.isActive && CarnivalSchedule.next(Instant.now()) != null
+            CarnivalFeatures.countdown.isActive && schedule.hasSlot(Instant.now())
 
         override fun showInGames() = CarnivalFeatures.countdownInGames.isActive
 
-        override fun create(x: Int, y: Int): EventHelperDialog = CountdownDialog(x, y)
+        override fun create(x: Int, y: Int): EventHelperDialog = carnivalCountdownDialog(x, y)
 
         override var x: Int
             get() = EventHelperConfig.instance.cursedCarnivalCountdownX
