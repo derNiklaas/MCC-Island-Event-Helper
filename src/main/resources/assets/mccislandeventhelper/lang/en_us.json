@@ -50,8 +50,8 @@
   "hud.mccislandeventhelper.winter.hub_race.title": "Hub Races",
   "hud.mccislandeventhelper.winter.hub_race.next": "%s in %s",
   "hud.mccislandeventhelper.winter.hub_race.running": "%s is currently running",
-  "hud.mccislandeventhelper.winter.hub_race.course_1": "Course 1",
-  "hud.mccislandeventhelper.winter.hub_race.course_2": "Course 2",
+  "hud.mccislandeventhelper.winter.hub_race.snow_sprint": "Snow Sprint",
+  "hud.mccislandeventhelper.winter.hub_race.icy_skate": "Icy Skate",
 
   "hud.mccislandeventhelper.races.splits.title": "Race Splits",
   "hud.mccislandeventhelper.races.splits.title.course": "%s Splits",
