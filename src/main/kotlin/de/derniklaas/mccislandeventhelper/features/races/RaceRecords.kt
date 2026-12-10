@@ -89,9 +89,15 @@ object RaceRecords {
         return RaceResult(millis, previousBest, newBestSegments, Medal.earned(millis, medals(course)))
     }
 
+    fun link(course: String, statistic: String) {
+        if (playerId == null) return
+        resolve(course, statistic)
+        save()
+    }
+
     private fun resolve(course: String, statistic: String?): CourseRecord {
         val placeholderKey = PLACEHOLDER_PREFIX + course
-        if (statistic == null) return records.getOrPut(placeholderKey) { CourseRecord(course) }
+        if (statistic == null) return record(course) ?: records.getOrPut(placeholderKey) { CourseRecord(course) }
         val key = courseKey(statistic)
         val placeholder = records.remove(placeholderKey)
         val existing = records[key]

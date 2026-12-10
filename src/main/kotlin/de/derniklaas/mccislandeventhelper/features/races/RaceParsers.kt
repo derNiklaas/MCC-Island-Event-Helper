@@ -16,7 +16,7 @@ object RaceParsers {
     private val STARTED = Regex("""^\[] Started (.+)\.$""")
     private val ENDED = Regex("""^\[] Ended (.+) without finishing\.$""")
     private val CAPTURED = Regex("""^\[] Captured Checkpoint (\d+) in (.+)\.$""")
-    private val FINISHED = Regex("""^\[] Finished (.+) in (\d+):(\d{2})\.(\d{3})\.(?: .*)?$""")
+    private val FINISHED = Regex("""^\[] Finished (.+) in (\d+):(\d{2})\.(\d{3})(?:[.,].*)?$""")
 
     private val TIMER = Regex("""Checkpoint (\d+)/(\d+) (\d+):(\d{2})\.(\d{3})""")
 

@@ -19,6 +19,7 @@ object RaceTracker {
         private set
 
     private var statistic: Pair<String, Long>? = null
+    private var unlinked: Pair<String, Long>? = null
 
     private val changeListeners = mutableListOf<() -> Unit>()
     private val finishListeners = mutableListOf<(RaceResult) -> Unit>()
@@ -54,7 +55,13 @@ object RaceTracker {
 
     fun onStatistic(name: String, ticks: Int) {
         Minecraft.getInstance().execute {
-            statistic = name to ticks * MILLIS_PER_TICK
+            val millis = ticks * MILLIS_PER_TICK
+            unlinked?.takeIf { (_, finish) -> abs(millis - finish) < MILLIS_PER_TICK }?.let { (course, _) ->
+                unlinked = null
+                RaceRecords.link(course, name)
+                return@execute
+            }
+            statistic = name to millis
             val current = run ?: return@execute
             if (current.isFinished && current.result == null) tryComplete(current)
         }
@@ -117,6 +124,7 @@ object RaceTracker {
         val result = RaceRecords.finish(current.course, statisticName, finish, current.completeSplits())
         current.result = result
         statistic = null
+        unlinked = if (statisticName == null) current.course to finish else null
         finishListeners.forEach { it(result) }
         changeListeners.forEach { it() }
     }
@@ -124,6 +132,7 @@ object RaceTracker {
     private fun reset() {
         run = null
         statistic = null
+        unlinked = null
         MedalTimes.clear()
     }
 }
