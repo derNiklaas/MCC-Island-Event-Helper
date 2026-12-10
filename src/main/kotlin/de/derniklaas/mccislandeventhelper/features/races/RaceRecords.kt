@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory
 
 object RaceRecords {
     private const val PLACEHOLDER_PREFIX = "course:"
+    private val MODE_SUFFIX = Regex("_(practice|scheduled)$")
 
     private val logger = LoggerFactory.getLogger(MOD_ID)
     private val gson = GsonBuilder().setPrettyPrinting().create()
@@ -33,7 +34,10 @@ object RaceRecords {
         try {
             val root = readFile()
             root.getAsJsonObject("players")?.getAsJsonObject(player.toString())?.entrySet()?.forEach { (key, value) ->
-                records[key] = readRecord(value.asJsonObject)
+                val record = readRecord(value.asJsonObject)
+                val courseKey = courseKey(key)
+                val existing = records[courseKey]
+                if (existing == null) records[courseKey] = record else existing.absorb(record)
             }
         } catch (exception: Exception) {
             logger.warn("Couldn't read saved race records", exception)
@@ -88,17 +92,20 @@ object RaceRecords {
     private fun resolve(course: String, statistic: String?): CourseRecord {
         val placeholderKey = PLACEHOLDER_PREFIX + course
         if (statistic == null) return records.getOrPut(placeholderKey) { CourseRecord(course) }
+        val key = courseKey(statistic)
         val placeholder = records.remove(placeholderKey)
-        val existing = records[statistic]
+        val existing = records[key]
         val record = when {
             existing == null -> placeholder ?: CourseRecord(course)
             placeholder != null -> existing.also { it.absorb(placeholder) }
             else -> existing
         }
         record.name = course
-        records[statistic] = record
+        records[key] = record
         return record
     }
+
+    private fun courseKey(statistic: String) = statistic.replace(MODE_SUFFIX, "")
 
     private fun loadMedals() {
         if (loadedMedals) return
