@@ -1,5 +1,6 @@
 package de.derniklaas.mccislandeventhelper.features.races
 
+import de.derniklaas.mccislandeventhelper.MccLocation
 import de.derniklaas.mccislandeventhelper.features.races.data.Comparison
 import de.derniklaas.mccislandeventhelper.features.races.data.RaceResult
 import de.derniklaas.mccislandeventhelper.features.races.data.RaceRun
@@ -51,6 +52,7 @@ object RaceTracker {
         }
         ClientTickEvents.END_CLIENT_TICK.register { tick(System.nanoTime()) }
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> reset() }
+        MccLocation.onChange { _, _ -> Minecraft.getInstance().execute(::changeServer) }
     }
 
     fun onStatistic(name: String, ticks: Int) {
@@ -126,6 +128,15 @@ object RaceTracker {
         statistic = null
         unlinked = if (statisticName == null) current.course to finish else null
         finishListeners.forEach { it(result) }
+        changeListeners.forEach { it() }
+    }
+
+    private fun changeServer() {
+        MedalTimes.clear()
+        val current = run ?: return
+        if (current.isFinished && current.result == null) complete(current, null)
+        run = null
+        statistic = null
         changeListeners.forEach { it() }
     }
 
