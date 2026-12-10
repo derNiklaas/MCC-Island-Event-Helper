@@ -16,7 +16,7 @@ object Winter {
 
     const val SCHEDULE_ID = "winter_2026"
 
-    val FALLBACK_ENDS_AT: Instant = Instant.parse("2027-01-31T14:00:00Z")
+    val FALLBACK_ENDS_AT: Instant = Instant.parse("2027-01-14T14:00:00Z")
 
     private const val KEY = "hud.$MOD_ID.winter.hub_race"
 
