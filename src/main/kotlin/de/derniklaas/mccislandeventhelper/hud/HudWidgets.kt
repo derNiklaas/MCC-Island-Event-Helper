@@ -5,6 +5,7 @@ import de.derniklaas.mccislandeventhelper.MccIsland
 import de.derniklaas.mccislandeventhelper.MccLocation
 import de.derniklaas.mccislandeventhelper.config.EventHelperConfig
 import de.derniklaas.mccislandeventhelper.glyphs.IconGlyphs
+import de.derniklaas.mccislandeventhelper.util.GuiVisibility
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
@@ -34,14 +35,19 @@ object HudWidgets {
 
     private val widgets = mutableListOf<HudWidget>()
     private var ticks = 0
+    private var guiHidden = false
 
     fun add(widget: HudWidget) {
         widgets += widget
     }
 
     fun register() {
-        ClientTickEvents.END_CLIENT_TICK.register {
-            if (++ticks % CHECK_INTERVAL_TICKS == 0) update()
+        ClientTickEvents.END_CLIENT_TICK.register { client ->
+            val hidden = GuiVisibility.isHidden(client)
+            if (++ticks % CHECK_INTERVAL_TICKS == 0 || hidden != guiHidden) {
+                guiHidden = hidden
+                update()
+            }
         }
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> widgets.forEach(::close) }
 
@@ -52,7 +58,7 @@ object HudWidgets {
 
     private fun update() {
         val config = EventHelperConfig.instance
-        val allowed = config.enabled && MccIsland.isConnected && IconGlyphs.isMccPackLoaded
+        val allowed = config.enabled && MccIsland.isConnected && IconGlyphs.isMccPackLoaded && !guiHidden
         val inGame = MccLocation.isInGame
         for (widget in widgets) {
             val show = allowed && (!inGame || widget.showInGames()) && widget.shouldShow()
